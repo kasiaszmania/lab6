@@ -1,5 +1,6 @@
 from src.manager import Manager
 from src.models import Parameters
+import sys
 
 
 def print_section_header(title: str):
@@ -64,10 +65,23 @@ def display_tenants(manager):
 
 
 if __name__ == '__main__':
-    parameters = Parameters()
-    manager = Manager(parameters)
-
-    display_apartments(manager)
-    display_tenants(manager)
-    
-    print(f"\n{'=' * 70}\n")
+    if len(sys.argv) == 4:
+        apartment_key = sys.argv[1]
+        year = int(sys.argv[2])
+        month = int(sys.argv[3])
+        
+        params = Parameters(
+            apartments_json_path="data/apartments.json",
+            tenants_json_path="data/tenants.json",
+            transfers_json_path="data/transfers.json",
+            bills_json_path="data/bills.json"
+        )
+        manager = Manager(params)
+        
+        settlement = manager.get_settlement(apartment_key, year, month)
+        tenant_settlements = manager.create_tenants_settlements(settlement)
+        
+        for ts in tenant_settlements:
+           print(f"Najemca: {ts.tenant}, Do zapłaty: {ts.total_due_pln} PLN")
+    else:
+        print("Użycie: python main.py <apartment_key> <rok> <miesiąc>")
